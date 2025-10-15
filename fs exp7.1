@@ -1,0 +1,154 @@
+/*
+==========================================
+Connecting React Frontend to Express API Using Axios
+==========================================
+
+Objective:
+Learn how to connect a React frontend application to a backend Express.js API using Axios to fetch data.
+
+This single file shows:
+1. Express.js backend API serving product data.
+2. React frontend fetching that data using Axios.
+3. UI showing product cards with names, prices, and “Buy Now” buttons.
+*/
+
+// ======================
+// Express.js Backend
+// ======================
+/*
+📁 server.js
+Run with: node server.js
+*/
+
+const express = require("express");
+const cors = require("cors");
+const app = express();
+const PORT = 5000;
+
+app.use(cors());
+
+const products = [
+  { id: 1, name: "Laptop", price: 1200 },
+  { id: 2, name: "Mouse", price: 25 },
+  { id: 3, name: "Keyboard", price: 45 },
+];
+
+app.get("/api/products", (req, res) => {
+  res.json(products);
+});
+
+app.listen(PORT, () => {
+  console.log(`✅ Server running on http://localhost:${PORT}`);
+});
+
+/*
+==========================================
+React Frontend
+==========================================
+📁 src/App.js
+Run frontend: npm start
+Make sure backend is running on port 5000
+Install dependencies:
+npm install axios
+*/
+
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import "./App.css";
+
+function App() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:5000/api/products")
+      .then((res) => {
+        setProducts(res.data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setError("⚠️ Failed to fetch products");
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) return <h2>Loading...</h2>;
+  if (error) return <h2>{error}</h2>;
+
+  return (
+    <div className="container">
+      <h1>Product List</h1>
+      <div className="product-list">
+        {products.map((item) => (
+          <div className="card" key={item.id}>
+            <h3>{item.name}</h3>
+            <p>Price: ${item.price}</p>
+            <button>Buy Now</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default App;
+
+/*
+==========================================
+React Frontend Styling
+==========================================
+📁 src/App.css
+*/
+
+body {
+  background-color: #1c1c1c;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+.container {
+  margin: 30px auto;
+  max-width: 900px;
+}
+
+h1 {
+  font-size: 2rem;
+  margin-bottom: 30px;
+}
+
+.product-list {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.card {
+  background-color: #2c2c2c;
+  border: 1px solid #888;
+  border-radius: 8px;
+  width: 200px;
+  padding: 20px;
+  box-shadow: 0 0 10px #000;
+}
+
+.card h3 {
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
